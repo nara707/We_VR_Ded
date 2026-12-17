@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>A-Frame Classroom</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <a-scene renderer="antialias: true">
+    <!-- Lighting -->
+    <a-light type="ambient" color="#ffffff" intensity="0.7"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.5" position="2 5 3"></a-light>
+    <a-light type="point" color="#fff7e6" intensity="0.8" distance="15" position="-3 3 0"></a-light>
+    <a-light type="point" color="#fff7e6" intensity="0.8" distance="15" position="3 3 0"></a-light>
+
+    <!-- Player camera: WASD to move, mouse to look -->
+    <a-camera position="0 1.6 3.5" look-controls wasd-controls>
+        <a-cursor fuse="false" raycaster="objects: .clickable" color="#ffdd55" geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014" material="shader: flat; depthTest: false"></a-cursor>
+      </a-camera>
+  </a-scene>
+
+  <script>
+    const scene = document.querySelector('a-scene');
+
+    function makeBox(parent, opts) {
+      const {
+        w, h, d, x, y, z,
+        color = '#ffffff',
+        opacity = 1,
+        rotX = 0, rotY = 0, rotZ = 0
+      } = opts;
+
+      const el = document.createElement('a-entity');
+      el.setAttribute('geometry', {
+        primitive: 'box',
+        width: w,
+        height: h,
+        depth: d
+      });
+      el.setAttribute('material', {
+        color,
+        opacity,
+        transparent: opacity < 1
+      });
+      el.setAttribute('position', `${x} ${y} ${z}`);
+      el.setAttribute('rotation', `${rotX} ${rotY} ${rotZ}`);
+      parent.appendChild(el);
+      return el;
+    }
+
+    function createDesk(x, z, rotY = 0) {
+      const desk = document.createElement('a-entity');
+      desk.setAttribute('position', `${x} 0 ${z}`);
+      desk.setAttribute('rotation', `0 ${rotY} 0`);
+
+      // Tabletop
+      makeBox(desk, {
+        w: 1.2, h: 0.08, d: 0.6,
+        x: 0, y: 0.75, z: 0,
+        color: '#8B5A2B'
+      });
+
+      // Legs
+      [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]].forEach(([lx, lz]) => {
+        makeBox(desk, {
+          w: 0.08, h: 0.75, d: 0.08,
+          x: lx, y: 0.375, z: lz,
+          color: '#5C3A1E'
+        });
+      });
+
+      scene.appendChild(desk);
+    }
+
+    function createChair(x, z, rotY = 0) {
+      const chair = document.createElement('a-entity');
+      chair.setAttribute('position', `${x} 0 ${z}`);
+      chair.setAttribute('rotation', `0 ${rotY} 0`);
+
+      // Seat
+      makeBox(chair, {
+        w: 0.5, h: 0.08, d: 0.5,
+        x: 0, y: 0.45, z: 0,
+        color: '#2F4F4F'
+      });
+
+      // Backrest
+      makeBox(chair, {
+        w: 0.5, h: 0.6, d: 0.08,
+        x: 0, y: 0.75, z: 0.25,
+        color: '#2F4F4F'
+      });
+
+      // Legs
+      [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].forEach(([lx, lz]) => {
+        makeBox(chair, {
+          w: 0.06, h: 0.45, d: 0.06,
+          x: lx, y: 0.225, z: lz,
+          color: '#1f3333'
+        });
+      });
+
+      scene.appendChild(chair);
+    }
+
+    function buildClassroom() {
+      // Room shell: 12m wide, 10m deep, 3.2m high
+      makeBox(scene, { w: 12, h: 0.1, d: 10, x: 0, y: -0.05, z: 0, color: '#d9c7a3' }); // floor
+      makeBox(scene, { w: 12, h: 0.1, d: 10, x: 0, y: 3.2, z: 0, color: '#ffffff' }); // ceiling
+      makeBox(scene, { w: 12, h: 3.2, d: 0.1, x: 0, y: 1.6, z: -5, color: '#f2efe6' }); // back wall
+      makeBox(scene, { w: 12, h: 3.2, d: 0.1, x: 0, y: 1.6, z: 5, color: '#f2efe6' }); // front wall
+      makeBox(scene, { w: 0.1, h: 3.2, d: 10, x: -6, y: 1.6, z: 0, color: '#f2efe6' }); // left wall
+      makeBox(scene, { w: 0.1, h: 3.2, d: 10, x: 6, y: 1.6, z: 0, color: '#f2efe6' }); // right wall
+
+      // Chalkboard on back wall
+      makeBox(scene, { w: 6.4, h: 2.2, d: 0.05, x: 0, y: 1.7, z: -4.96, color: '#2b2b2b' });
+      makeBox(scene, { w: 6.0, h: 2.0, d: 0.04, x: 0, y: 1.7, z: -4.93, color: '#1f4d3a' });
+      makeBox(scene, { w: 6.0, h: 0.08, d: 0.15, x: 0, y: 0.65, z: -4.9, color: '#333333' });
+
+      // Clock above board
+      makeBox(scene, { w: 0.55, h: 0.55, d: 0.04, x: 0, y: 2.95, z: -4.93, color: '#ffffff' });
+      makeBox(scene, { w: 0.04, h: 0.18, d: 0.02, x: 0, y: 2.98, z: -4.90, color: '#000000' });
+      makeBox(scene, { w: 0.16, h: 0.04, d: 0.02, x: 0.06, y: 2.95, z: -4.90, color: '#000000' });
+
+      // Windows on side walls
+      [-2, 2].forEach((z) => {
+        makeBox(scene, {
+          w: 0.03, h: 1.2, d: 2.0,
+          x: -5.94, y: 1.8, z,
+          color: '#87CEEB', opacity: 0.55
+        });
+        makeBox(scene, {
+          w: 0.03, h: 1.2, d: 2.0,
+          x: 5.94, y: 1.8, z,
+          color: '#87CEEB', opacity: 0.55
+        });
+      });
+
+      // Teacher desk
+      makeBox(scene, {
+        w: 2.2, h: 0.1, d: 0.8,
+        x: 0, y: 0.85, z: -3.7,
+        color: '#8B5A2B'
+      });
+
+      [[-0.95, -0.3], [0.95, -0.3], [-0.95, 0.3], [0.95, 0.3]].forEach(([lx, lz]) => {
+        makeBox(scene, {
+          w: 0.1, h: 0.85, d: 0.1,
+          x: lx, y: 0.425, z: -3.7 + lz,
+          color: '#5C3A1E'
+        });
+      });
+
+      // Books on teacher desk
+      makeBox(scene, { w: 0.45, h: 0.08, d: 0.3, x: -0.6, y: 0.94, z: -3.7, color: '#c0392b' });
+      makeBox(scene, { w: 0.40, h: 0.08, d: 0.3, x: -0.15, y: 0.94, z: -3.7, color: '#2980b9' });
+      makeBox(scene, { w: 0.35, h: 0.08, d: 0.3, x: 0.3, y: 0.94, z: -3.7, color: '#27ae60' });
+
+      // Teacher chair facing students
+      createChair(0, -4.4, 180);
+
+      // Student desks and chairs: 3 columns × 3 rows
+      const columns = [-3.5, 0, 3.5];
+      const rows = [-2, 0, 2];
+
+      rows.forEach((z) => {
+        columns.forEach((x) => {
+          createDesk(x, z);
+          createChair(x, z + 0.75);
+        });
+      });
+    }
+
+
+      // Interactive student lesson, displayed on the existing classroom chalkboard.
+      const lessons = [
+        {title:'Lesson 1: HTML', body:'HTML gives a webpage its structure.\nIt uses elements such as headings,\nparagraphs and buttons.', question:'What is HTML mainly used for?', answers:['Page structure','Database storage','Internet speed'], correct:0},
+        {title:'Lesson 2: CSS', body:'CSS controls how a webpage looks.\nIt changes colors, spacing,\nfonts and layouts.', question:'What does CSS mainly control?', answers:['Visual appearance','Server hardware','File compression'], correct:0},
+        {title:'Lesson 3: JavaScript', body:'JavaScript makes webpages interactive.\nIt can respond to clicks,\nupdate content and run logic.', question:'Which language adds interaction?', answers:['HTML','JavaScript','CSS'], correct:1}
+      ];
+      let index=0, score=0, answered=false;
+      const lessonUI=document.createElement('a-entity');
+      lessonUI.setAttribute('position','0 1.72 -4.84');
+      scene.appendChild(lessonUI);
+      function text(value,x,y,width,size,color='#ffffff') {
+        const el=document.createElement('a-text');
+        el.setAttribute('value',value);
+        el.setAttribute('position',`${x} ${y} 0.025`);
+        el.setAttribute('width',width);
+        el.setAttribute('color',color);
+        el.setAttribute('align','center');
+        el.setAttribute('wrap-count',46);
+        lessonUI.appendChild(el);
+        return el;
+      }
+      function button(label,x,y,w,fn,color='#176b62') {
+        const group=document.createElement('a-entity');
+        group.setAttribute('position',`${x} ${y} 0.04`);
+        const bg=document.createElement('a-plane');
+        bg.setAttribute('width',w); bg.setAttribute('height','0.32');
+        bg.setAttribute('color',color); bg.classList.add('clickable');
+        bg.addEventListener('click',fn);
+        bg.addEventListener('mouseenter',()=>bg.setAttribute('color','#368f83'));
+        bg.addEventListener('mouseleave',()=>bg.setAttribute('color',color));
+        const labelEl=document.createElement('a-text');
+        labelEl.setAttribute('value',label);labelEl.setAttribute('align','center');
+        labelEl.setAttribute('width',w*1.75);labelEl.setAttribute('position','0 0 0.01');
+        group.append(bg,labelEl);lessonUI.appendChild(group);
+      }
+      function clearUI(){while(lessonUI.firstChild)lessonUI.removeChild(lessonUI.firstChild)}
+      function renderLesson(){
+        clearUI(); answered=false;
+        const l=lessons[index];
+        text('VIRTUAL CODING CLASS',0,0.76,4.6,0.3,'#ffe48b');
+        text(l.title,0,0.48,4.4,0.28);
+        text(l.body,0,0.13,4.7,0.25);
+        text(l.question,0,-0.22,4.5,0.22,'#ffdf83');
+        l.answers.forEach((a,i)=>button(`${i+1}. ${a}`,-1.75+i*1.75,-0.57,1.55,()=>choose(i)));
+        text(`Lesson ${index+1} of ${lessons.length}  |  Score: ${score}`,0,-0.85,4.4,0.2);
+      }
+      function choose(choice){
+        if(answered)return;
+        answered=true;
+        const correct=choice===lessons[index].correct;
+        if(correct)score++;
+        // Rebuild to prevent repeated answers.
+        clearUI();
+        text(correct?'Correct! Great job!':'Not quite. Keep learning!',0,0.47,5,0.4,correct?'#aaffad':'#ffd28c');
+        text(`Correct answer: ${lessons[index].answers[lessons[index].correct]}`,0,0.05,4.8,0.3);
+        text(`Your score: ${score} / ${lessons.length}`,0,-0.28,4.2,0.25);
+        button(index===lessons.length-1?'See results':'Next lesson',0,-0.62,2,advance);
+      }
+      function advance(){
+        index++;
+        if(index<lessons.length){renderLesson();return;}
+        clearUI();
+        text('CLASS COMPLETE!',0,0.42,5,0.48,'#ffe48b');
+        text(`Final score: ${score} / ${lessons.length}`,0,0,4.8,0.35);
+        text('Thanks for joining the virtual class!',0,-0.28,4.7,0.25);
+        button('Restart class',0,-0.63,2,()=>{index=0;score=0;renderLesson()});
+      }
+      renderLesson();
+
+    if (scene.hasLoaded) {
+      buildClassroom();
+    } else {
+      scene.addEventListener('loaded', buildClassroom);
+    }
+  </script>
+</body>
+</html>
